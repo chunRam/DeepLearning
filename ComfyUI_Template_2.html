@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deep Flow Node Editor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { 
+            background-color: #1a1a1a; 
+            font-family: 'Segoe UI', sans-serif;
+            overflow: hidden; /* 캔버스 느낌 */
+        }
+
+        /* ComfyUI 스타일의 도트 패턴 배경 */
+        .dot-grid {
+            background-image: radial-gradient(#404040 1px, transparent 1px);
+            background-size: 20px 20px;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* 노드 기본 스타일 */
+        .node-window {
+            position: absolute;
+            background: #2b2b2b; /* ComfyUI 다크 그레이 */
+            border: 1px solid #3d3d3d;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            color: #ccc;
+            min-width: 250px;
+        }
+
+        .node-header {
+            background: #363636;
+            padding: 4px 10px;
+            border-bottom: 1px solid #3d3d3d;
+            border-radius: 8px 8px 0 0;
+            font-size: 12px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* 소켓 (연결점) */
+        .socket {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            position: absolute;
+            background: #777;
+            border: 1px solid #222;
+        }
+        .socket.input { left: -6px; }
+        .socket.output { right: -6px; }
+        
+        /* 데이터 타입별 소켓 색상 */
+        .socket.model { background: #6b7aff; } /* 파란색: 모델 */
+        .socket.string { background: #dede2e; } /* 노란색: 텍스트 */
+        .socket.latent { background: #ff6b6b; } /* 빨간색: 잠재공간/로짓 */
+
+        /* SVG 와이어 오버레이 */
+        svg.wires {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        path.wire {
+            fill: none;
+            stroke-width: 2;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body class="text-gray-200">
+
+    <div class="dot-grid relative">
+        
+        <!-- SVG Wires (노드 연결선) -->
+        <!-- 좌표는 노드 위치에 맞춰 하드코딩된 예시입니다 -->
+        <svg class="wires">
+            <!-- System Prompt -> Sampler -->
+            <path class="wire" stroke="#dede2e" d="M 330 150 C 450 150, 450 350, 580 350"></path>
+            <!-- Model Loader -> Sampler -->
+            <path class="wire" stroke="#6b7aff" d="M 330 300 C 400 300, 400 370, 580 370"></path>
+            <!-- History -> Sampler -->
+            <path class="wire" stroke="#dede2e" d="M 330 500 C 450 500, 450 400, 580 400"></path>
+            <!-- Sampler -> Output -->
+            <path class="wire" stroke="#ff6b6b" d="M 880 380 C 950 380, 950 380, 1020 380"></path>
+        </svg>
+
+
+        <!-- 1. Node: System Prompt (입력) -->
+        <div class="node-window" style="top: 80px; left: 80px; width: 250px;">
+            <div class="node-header">
+                <span>📝 System Prompt</span>
+                <span class="w-2 h-2 rounded-full bg-green-500"></span>
+            </div>
+            <div class="p-3 space-y-2 relative">
+                <textarea class="w-full bg-[#1a1a1a] border border-[#3d3d3d] text-xs text-yellow-100 p-2 rounded h-24 resize-none focus:outline-none focus:border-yellow-500">You are a fantasy RPG master. Describe the scene vividly.</textarea>
+                <!-- Output Socket -->
+                <div class="socket output string" style="top: 50%;"></div>
+            </div>
+        </div>
+
+        <!-- 2. Node: Model Checkpoint (모델 설정) -->
+        <div class="node-window" style="top: 250px; left: 80px; width: 250px;">
+            <div class="node-header">
+                <span>🤖 Checkpoint Loader</span>
+            </div>
+            <div class="p-3 space-y-2 relative">
+                <select class="w-full bg-[#1a1a1a] border border-[#3d3d3d] text-xs text-blue-200 p-1 rounded">
+                    <option>Llama-3-8B-Instruct.gguf</option>
+                    <option>GPT-4o-API</option>
+                </select>
+                <!-- Output Socket -->
+                <div class="socket output model" style="top: 50%;"></div>
+            </div>
+        </div>
+
+        <!-- 3. Node: Context History (맥락 관리) -->
+        <div class="node-window" style="top: 400px; left: 80px; width: 250px;">
+            <div class="node-header">
+                <span>📚 Context Buffer</span>
+            </div>
+            <div class="p-3 space-y-2 relative">
+                <div class="bg-[#1a1a1a] border border-[#3d3d3d] rounded p-2 text-[10px] text-gray-400 font-mono h-20 overflow-hidden">
+                    [User]: Start game.<br>
+                    [AI]: You stand before...<br>
+                    [User]: Open door.<br>
+                    ... (Total 1420 toks)
+                </div>
+                <div class="flex justify-between text-[10px] text-gray-500">
+                    <span>Window: 4096</span>
+                    <span>Used: 35%</span>
+                </div>
+                <!-- Output Socket -->
+                <div class="socket output string" style="top: 50%;"></div>
+            </div>
+        </div>
+
+        <!-- 4. Node: KSampler / LLM Inference (핵심 처리) -->
+        <div class="node-window" style="top: 300px; left: 580px; width: 300px;">
+            <div class="node-header">
+                <span>⚡ LLM Sampler (Inference)</span>
+                <i class="fa-solid fa-gear text-gray-500"></i>
+            </div>
+            <div class="p-3 space-y-3 relative">
+                <!-- Input Sockets -->
+                <div class="socket input string" style="top: 20%;" title="System Prompt"></div>
+                <div class="socket input model" style="top: 40%;" title="Model"></div>
+                <div class="socket input string" style="top: 60%;" title="Context"></div>
+                
+                <!-- Controls -->
+                <div class="flex items-center justify-between text-xs text-gray-400">
+                    <span>Temp</span>
+                    <input type="number" value="0.7" class="w-12 bg-[#1a1a1a] border border-[#3d3d3d] rounded px-1 text-center">
+                </div>
+                <div class="flex items-center justify-between text-xs text-gray-400">
+                    <span>Top-K</span>
+                    <input type="number" value="40" class="w-12 bg-[#1a1a1a] border border-[#3d3d3d] rounded px-1 text-center">
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full bg-[#1a1a1a] h-2 rounded-full overflow-hidden mt-2 border border-[#3d3d3d]">
+                    <div class="bg-green-500 h-full w-[0%] transition-all duration-300 animate-pulse" id="progress-bar"></div>
+                </div>
+                <button class="w-full bg-[#3d3d3d] hover:bg-[#4d4d4d] text-xs py-1 rounded mt-1 border border-gray-600 transition">
+                    Queue Prompt
+                </button>
+
+                <!-- Output Socket -->
+                <div class="socket output latent" style="top: 50%;"></div>
+            </div>
+        </div>
+
+        <!-- 5. Node: Story Output (결과) -->
+        <div class="node-window" style="top: 200px; left: 1020px; width: 350px;">
+            <div class="node-header">
+                <span>🖼️ Text Renderer</span>
+                <i class="fa-solid fa-eye text-gray-500"></i>
+            </div>
+            <div class="p-0 relative">
+                <!-- Input Socket -->
+                <div class="socket input latent" style="top: 50%;"></div>
+                
+                <!-- Result Image/Text Area -->
+                <div class="bg-[#111] text-gray-300 p-4 text-sm font-serif leading-relaxed h-64 overflow-y-auto border-b border-[#3d3d3d]">
+                    <span class="text-blue-400 font-bold text-xs block mb-2">SCENE #4 GENERATED</span>
+                    어둠 속에서 푸른 불꽃이 일렁였다. 당신은 검을 꽉 쥐었다. 불꽃 너머로 거대한 형체가 드러났다.<br><br>
+                    "누구냐, 감히 나의 잠을 깨우는 자가."<br><br>
+                    목소리는 동굴 전체를 울렸다.
+                </div>
+                
+                <!-- Interactive Choice -->
+                <div class="p-3 bg-[#2b2b2b] space-y-2">
+                    <button class="w-full text-left text-xs bg-[#1a1a1a] hover:bg-[#333] p-2 rounded border border-[#3d3d3d] text-green-400">
+                        1. 공격한다.
+                    </button>
+                    <button class="w-full text-left text-xs bg-[#1a1a1a] hover:bg-[#333] p-2 rounded border border-[#3d3d3d] text-red-400">
+                        2. 대화를 시도한다.
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Floating Action Menu (ComfyUI Style Menu) -->
+    <div class="fixed right-5 top-5 bg-[#2b2b2b] border border-[#3d3d3d] rounded-lg shadow-xl p-2 flex flex-col gap-2 z-50">
+        <button class="w-24 bg-green-700 hover:bg-green-600 text-white text-xs py-2 rounded font-bold shadow">
+            Queue Prompt
+        </button>
+        <button class="w-24 bg-[#3d3d3d] hover:bg-[#4d4d4d] text-gray-300 text-xs py-2 rounded">
+            Extra Options
+        </button>
+        <div class="h-px bg-[#3d3d3d] my-1"></div>
+        <div class="text-[10px] text-gray-500 text-center">Batch: 1</div>
+    </div>
+
+</body>
+</html>
