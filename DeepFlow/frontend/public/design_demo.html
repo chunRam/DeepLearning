@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepFlow Design Concept (ComfyUI Style)</title>
+    <style>
+        body {
+            background-color: #121212;
+            /* Very dark background */
+            color: #e0e0e0;
+            font-family: 'Segoe UI', Inter, system-ui, sans-serif;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: radial-gradient(#1f1f1f 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Common Node Styles */
+        .node {
+            background-color: #2b2b2b;
+            /* Node Body */
+            border: 1px solid #3d3d3d;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            width: 300px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            margin: 20px;
+        }
+
+        /* Header Styles */
+        .node-header {
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Specific Node Colors */
+        .node.prompt .node-header {
+            background-color: #2e7d32;
+        }
+
+        /* Green */
+        .node.llm .node-header {
+            background-color: #6a1b9a;
+        }
+
+        /* Purple */
+        .node.result .node-header {
+            background-color: #1565c0;
+        }
+
+        /* Blue */
+
+        /* Body & Content */
+        .node-body {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Widgets like Input/TextArea */
+        .widget-input,
+        .widget-textarea {
+            background-color: #1a1a1a;
+            border: 1px solid #3d3d3d;
+            border-radius: 4px;
+            color: #d1d5db;
+            padding: 8px;
+            font-size: 12px;
+            font-family: monospace;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .widget-textarea {
+            height: 80px;
+            resize: none;
+        }
+
+        .widget-slider-container {
+            background-color: #222;
+            padding: 8px;
+            border-radius: 4px;
+        }
+
+        .label {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        /* Buttons */
+        .btn-action {
+            background-color: #3d3d3d;
+            border: 1px solid #555;
+            color: #eee;
+            padding: 6px;
+            font-size: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+
+        .btn-action:hover {
+            background-color: #4d4d4d;
+        }
+
+        /* Handles (Ports) */
+        .handle {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            position: absolute;
+            border: 1px solid #fff;
+            box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .handle.left {
+            left: -6px;
+        }
+
+        .handle.right {
+            right: -6px;
+        }
+
+        .handle.text {
+            background-color: #dede2e;
+        }
+
+        /* Yellow for text */
+        .handle.model {
+            background-color: #6b7aff;
+        }
+
+        /* Blue for model */
+
+        /* Layout for Demo */
+        .canvas {
+            display: flex;
+            gap: 50px;
+            align-items: flex-start;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="canvas">
+
+        <!-- Node 1: Prompt (Green) -->
+        <div class="node prompt">
+            <div class="node-header">
+                <span>System Prompt</span>
+                <span>ID: 1</span>
+            </div>
+            <div class="node-body">
+                <div>
+                    <span class="label">TEXT INPUT</span>
+                    <textarea
+                        class="widget-textarea">You are a helpful AI assistant specialized in creative writing.</textarea>
+                </div>
+            </div>
+            <!-- Output Handle -->
+            <div class="handle right text" style="top: 50%"></div>
+        </div>
+
+        <!-- Node 2: LLM (Purple) -->
+        <div class="node llm">
+            <div class="node-header">
+                <span>LLM Sampler</span>
+                <span>ID: 2</span>
+            </div>
+            <div class="node-body">
+                <div>
+                    <span class="label">MODEL</span>
+                    <div class="widget-input">Gemini 2.0 Flash (Free)</div>
+                </div>
+
+                <div class="widget-slider-container">
+                    <span class="label">TEMPERATURE: 0.7</span>
+                    <input type="range" class="w-full" style="width:100%">
+                </div>
+
+                <button class="btn-action">Queue Prompt</button>
+            </div>
+            <!-- Input Handles -->
+            <div class="handle left text" style="top: 30%"></div>
+            <div class="handle left model" style="top: 50%"></div>
+            <div class="handle left text" style="top: 70%"></div>
+            <!-- Output Handle -->
+            <div class="handle right text" style="top: 50%"></div>
+        </div>
+
+        <!-- Node 3: Result (Blue) -->
+        <div class="node result">
+            <div class="node-header">
+                <span>Text Renderer</span>
+                <span>ID: 3</span>
+            </div>
+            <div class="node-body">
+                <div class="widget-textarea" style="height: 150px; font-family: serif; line-height: 1.6;">
+                    Here is a short fantasy story intro...
+                    <br><br>
+                    The old lantern flickered, casting long shadows across the dusty tome...
+                </div>
+                <div class="label" style="text-align: center;">Output Visualizer</div>
+            </div>
+            <!-- Input Handle -->
+            <div class="handle left text" style="top: 50%"></div>
+        </div>
+
+    </div>
+
+</body>
+
+</html>
