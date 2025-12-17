@@ -131,56 +131,66 @@ export default function LLMNode({ id }: { id: string }) {
     };
 
     return (
-        <div className="bg-[#2b2b2b] border border-[#3d3d3d] rounded-lg shadow-xl w-[380px] overflow-hidden flex flex-col transition-all duration-300">
+        <div className="bg-[#2b2b2b] border-2 border-[#3d3d3d] rounded-xl shadow-2xl w-[400px] overflow-hidden flex flex-col transition-all duration-300 hover:border-purple-500/30">
             {/* Header - Uniform Dark Grey with Indicator */}
-            <div className="bg-[#363636] px-3 py-2 flex justify-between items-center border-b border-[#3d3d3d]">
+            <div className="bg-[#363636] px-3 py-1.5 flex justify-between items-center border-b border-[#3d3d3d]">
                 <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-purple-500 shadow-sm shadow-purple-500/50"></span>
-                    <span className="text-sm font-bold text-gray-200">LLM Sampler</span>
+                    <span className="text-xs">⚡</span>
+                    <span className="text-xs font-bold text-gray-200">LLM Sampler</span>
                 </div>
+                <span className="text-[10px] text-gray-500">⚙️</span>
             </div>
 
             {/* Parameter Controls Area */}
-            <div className="bg-[#1e1e1e] p-4 flex flex-col gap-3">
+            <div className="bg-gradient-to-br from-[#1e1e1e] to-[#151515] p-4 flex flex-col gap-3 backdrop-blur-sm border-b border-[#2a2a2a]">
                 {/* Temperature */}
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-2 bg-[#1a1a1a]/50 p-3 rounded-lg border border-[#2a2a2a] hover:border-blue-500/30 transition-all group">
                     <div className="flex justify-between items-center">
-                        <span className="text-[10px] font-bold text-gray-400 tracking-wider">TEMPERATURE</span>
-                        <span className="text-[10px] font-mono text-blue-300 bg-blue-900/30 px-1.5 py-0.5 rounded border border-blue-500/30">{temperature.toFixed(1)}</span>
+                        <span className="text-xs font-bold text-gray-100 tracking-wide group-hover:text-blue-300 transition-colors">Temperature</span>
+                        <span className="text-xs font-mono text-blue-200 bg-blue-900/40 px-2.5 py-1 rounded-md border border-blue-500/40 shadow-sm shadow-blue-500/20">{temperature.toFixed(1)}</span>
                     </div>
                     <input
                         type="range" min="0" max="2" step="0.1"
                         value={temperature}
                         onChange={(e) => setTemperature(parseFloat(e.target.value))}
-                        className="w-full h-1.5 bg-gray-700 rounded-full appearance-none cursor-pointer accent-blue-500 hover:accent-blue-400 transition-colors"
+                        className="w-full h-2 bg-gradient-to-r from-blue-900/30 to-blue-700/30 rounded-full appearance-none cursor-pointer accent-blue-500 hover:accent-blue-400 transition-colors border border-blue-500/20"
+                        style={{
+                            background: `linear-gradient(to right, rgb(59 130 246 / 0.5) 0%, rgb(59 130 246 / 0.5) ${(temperature / 2) * 100}%, rgb(55 65 81) ${(temperature / 2) * 100}%, rgb(55 65 81) 100%)`
+                        }}
                     />
                 </div>
 
                 {/* Top P */}
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-2 bg-[#1a1a1a]/50 p-3 rounded-lg border border-[#2a2a2a] hover:border-purple-500/30 transition-all group">
                     <div className="flex justify-between items-center">
-                        <span className="text-[10px] font-bold text-gray-400 tracking-wider">TOP P</span>
-                        <span className="text-[10px] font-mono text-purple-300 bg-purple-900/30 px-1.5 py-0.5 rounded border border-purple-500/30">{topP.toFixed(1)}</span>
+                        <span className="text-xs font-bold text-gray-100 tracking-wide group-hover:text-purple-300 transition-colors">Top P</span>
+                        <span className="text-xs font-mono text-purple-200 bg-purple-900/40 px-2.5 py-1 rounded-md border border-purple-500/40 shadow-sm shadow-purple-500/20">{topP.toFixed(1)}</span>
                     </div>
                     <input
                         type="range" min="0" max="1" step="0.1"
                         value={topP}
                         onChange={(e) => setTopP(parseFloat(e.target.value))}
-                        className="w-full h-1.5 bg-gray-700 rounded-full appearance-none cursor-pointer accent-purple-500 hover:accent-purple-400 transition-colors"
+                        className="w-full h-2 bg-gradient-to-r from-purple-900/30 to-purple-700/30 rounded-full appearance-none cursor-pointer accent-purple-500 hover:accent-purple-400 transition-colors border border-purple-500/20"
+                        style={{
+                            background: `linear-gradient(to right, rgb(168 85 247 / 0.5) 0%, rgb(168 85 247 / 0.5) ${topP * 100}%, rgb(55 65 81) ${topP * 100}%, rgb(55 65 81) 100%)`
+                        }}
                     />
                 </div>
 
                 {/* Top K */}
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-2 bg-[#1a1a1a]/50 p-3 rounded-lg border border-[#2a2a2a] hover:border-green-500/30 transition-all group">
                     <div className="flex justify-between items-center">
-                        <span className="text-[10px] font-bold text-gray-400 tracking-wider">TOP K</span>
-                        <span className="text-[10px] font-mono text-green-300 bg-green-900/30 px-1.5 py-0.5 rounded border border-green-500/30">{topK}</span>
+                        <span className="text-xs font-bold text-gray-100 tracking-wide group-hover:text-green-300 transition-colors">Top K</span>
+                        <span className="text-xs font-mono text-green-200 bg-green-900/40 px-2.5 py-1 rounded-md border border-green-500/40 shadow-sm shadow-green-500/20">{topK}</span>
                     </div>
                     <input
                         type="range" min="1" max="100" step="1"
                         value={topK}
                         onChange={(e) => setTopK(parseInt(e.target.value))}
-                        className="w-full h-1.5 bg-gray-700 rounded-full appearance-none cursor-pointer accent-green-500 hover:accent-green-400 transition-colors"
+                        className="w-full h-2 bg-gradient-to-r from-green-900/30 to-green-700/30 rounded-full appearance-none cursor-pointer accent-green-500 hover:accent-green-400 transition-colors border border-green-500/20"
+                        style={{
+                            background: `linear-gradient(to right, rgb(34 197 94 / 0.5) 0%, rgb(34 197 94 / 0.5) ${topK}%, rgb(55 65 81) ${topK}%, rgb(55 65 81) 100%)`
+                        }}
                     />
                 </div>
             </div>
@@ -188,14 +198,14 @@ export default function LLMNode({ id }: { id: string }) {
             <div className="p-4 flex flex-col gap-4 relative">
                 {/* Inputs */}
                 <div className="group">
-                    <div className="text-[10px] text-gray-500 font-bold tracking-wider mb-1.5 flex justify-between">
-                        <span>MODEL</span>
-                        <i className="fa-solid fa-microchip text-gray-600 group-hover:text-purple-500 transition-colors"></i>
+                    <div className="text-xs text-gray-200 font-bold tracking-wide mb-2 flex justify-between items-center">
+                        <span>Model Configuration</span>
+                        <span className="text-purple-400 text-sm">●</span>
                     </div>
                     <div
-                        className="bg-[#151515] border border-[#333] text-xs text-gray-300 p-2.5 rounded font-mono truncate shadow-inner group-hover:border-purple-500/30 transition-colors"
+                        className="bg-gradient-to-br from-[#1a1a1a] to-[#0f0f0f] border-2 border-[#333] text-sm text-gray-100 p-3.5 rounded-lg font-mono shadow-lg shadow-purple-500/10 group-hover:border-purple-500/50 group-hover:shadow-purple-500/20 transition-all backdrop-blur-sm"
                     >
-                        Gemini 2.0 Flash (Free)
+                        <span className="text-purple-400 text-base">⚡</span> Gemini 2.0 Flash <span className="text-gray-400 text-xs">(Free)</span>
                     </div>
                 </div>
 
@@ -203,28 +213,31 @@ export default function LLMNode({ id }: { id: string }) {
                     onClick={handleQueuePrompt}
                     disabled={loading}
                     className={`
-                            relative w-full text-xs font-bold py-2.5 rounded transition-all duration-300
+                            relative w-full text-xs font-bold py-3 rounded-lg transition-all duration-300
                             flex justify-center items-center gap-2 overflow-hidden
                             ${loading
                             ? 'bg-gray-800 text-gray-500 cursor-not-allowed border border-gray-700'
-                            : 'bg-gradient-to-r from-[#2b2b2b] to-[#323232] hover:from-[#323232] hover:to-[#3a3a3a] text-gray-200 border border-[#444] hover:border-purple-500/50 hover:shadow-[0_0_15px_rgba(168,85,247,0.15)] active:scale-[0.98]'
+                            : 'bg-gradient-to-r from-purple-900/30 to-purple-800/30 hover:from-purple-800/40 hover:to-purple-700/40 text-purple-100 border-2 border-purple-500/50 hover:border-purple-400 hover:shadow-[0_0_25px_rgba(168,85,247,0.4)] active:scale-[0.98] shadow-lg shadow-purple-500/20'
                         }
                         `}
                 >
                     {loading ? (
                         <>
-                            <i className="fa-solid fa-circle-notch fa-spin text-purple-500"></i>
-                            <span>GENERATING...</span>
+                            <div className="w-3 h-3 border-2 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
+                            <span className="tracking-wider">GENERATING...</span>
                         </>
                     ) : (
                         <>
-                            <i className="fa-solid fa-play text-[10px] text-purple-400"></i>
-                            <span>QUEUE PROMPT</span>
+                            <span className="text-purple-400 text-sm">▶</span>
+                            <span className="tracking-wider">QUEUE PROMPT</span>
                         </>
                     )}
-                    {/* Loading Progress Bar/Effect optional */}
+                    {/* Loading Progress Bar/Effect */}
                     {loading && (
-                        <div className="absolute bottom-0 left-0 h-[2px] bg-purple-500 w-full animate-pulse"></div>
+                        <>
+                            <div className="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-purple-500 to-blue-500 w-full animate-pulse"></div>
+                            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-shimmer"></div>
+                        </>
                     )}
                 </button>
 

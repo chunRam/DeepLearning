@@ -20,28 +20,29 @@ export default function ResultNode({ id }: { id: string }) {
     }, [id, updateNodeData]);
 
     return (
-        <div className="bg-[#2b2b2b] border border-[#3d3d3d] rounded-lg shadow-xl w-[420px] overflow-hidden flex flex-col transition-transform hover:scale-[1.01]">
+        <div className="bg-[#2b2b2b] border-2 border-[#3d3d3d] rounded-xl shadow-2xl w-[440px] overflow-hidden flex flex-col transition-all hover:border-blue-500/30">
             {/* Header - Uniform Dark Grey with Indicator */}
-            <div className="bg-[#363636] px-3 py-2 flex justify-between items-center border-b border-[#3d3d3d]">
+            <div className="bg-[#363636] px-3 py-1.5 flex justify-between items-center border-b border-[#3d3d3d]">
                 <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-blue-500 shadow-sm shadow-blue-500/50"></span>
-                    <span className="text-sm font-bold text-gray-200">Text Renderer</span>
+                    <span className="text-xs">🖼️</span>
+                    <span className="text-xs font-bold text-gray-200">Text Renderer</span>
                 </div>
-                <i className="fa-solid fa-eye text-gray-500 text-xs"></i>
+                <span className="text-[10px] text-gray-500">👁</span>
             </div>
 
             <div className="p-0 relative flex flex-col">
                 <Handle type="target" position={Position.Left} style={{ top: '50%', width: '10px', height: '10px', background: '#dede2e', border: '1px solid #fff', left: '-5px' }} />
 
                 <div
-                    className="bg-[#111] text-white p-4 text-sm font-serif leading-relaxed h-[300px] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-transparent"
-                    style={{ color: '#ffffff' }}
+                    className="bg-gradient-to-br from-[#111] to-[#0a0a0a] text-white p-5 text-base font-sans leading-relaxed h-[320px] overflow-y-auto scrollbar-thin scrollbar-thumb-blue-500/50 scrollbar-track-[#0a0a0a] hover:scrollbar-thumb-blue-500"
+                    style={{ color: '#f0f0f0' }}
                 >
                     {content}
                 </div>
 
-                <div className="p-2 bg-[#222] border-t border-[#3d3d3d] text-[10px] text-gray-500 text-center font-mono uppercase tracking-wider">
-                    Output Visualizer
+                <div className="px-4 py-2.5 bg-gradient-to-r from-[#222] to-[#1a1a1a] border-t border-[#3d3d3d] flex items-center justify-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-sm shadow-blue-500/50"></span>
+                    <span className="text-xs text-gray-300 font-mono tracking-wide">Output Stream</span>
                 </div>
                 <Handle type="source" position={Position.Right} style={{ top: '50%', width: '10px', height: '10px', background: '#dede2e', border: '1px solid #fff', right: '-5px' }} title="Output Context" />
             </div>

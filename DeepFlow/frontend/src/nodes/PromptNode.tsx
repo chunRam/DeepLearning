@@ -12,21 +12,21 @@ export default function PromptNode({ id, data }: NodeProps) {
     }, [id, updateNodeData]);
 
     return (
-        <div className="bg-[#2b2b2b] border border-[#3d3d3d] rounded-lg shadow-xl w-[360px] overflow-hidden flex flex-col">
+        <div className="bg-[#2b2b2b] border-2 border-[#3d3d3d] rounded-xl shadow-2xl w-[380px] overflow-hidden flex flex-col hover:border-green-500/30 transition-all">
             {/* Header - Uniform Dark Grey with Indicator */}
-            <div className="bg-[#363636] px-3 py-2 flex justify-between items-center border-b border-[#3d3d3d]">
+            <div className="bg-[#363636] px-3 py-1.5 flex justify-between items-center border-b border-[#3d3d3d]">
                 <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-green-500 shadow-sm shadow-green-500/50"></span>
-                    <span className="text-sm font-bold text-gray-200">{data.label as string || "Prompt"}</span>
+                    <span className="text-xs">📝</span>
+                    <span className="text-xs font-bold text-gray-200">{data.label as string || "Prompt"}</span>
                 </div>
-                <div className="text-[10px] text-gray-500 font-mono">ID: {id}</div>
+                <span className="w-2 h-2 rounded-full bg-green-500"></span>
             </div>
 
             {/* Body */}
-            <div className="p-3 flex flex-col gap-2">
-                <div className="text-[10px] text-gray-400 font-bold tracking-wider">TEXT INPUT</div>
+            <div className="p-4 flex flex-col gap-3">
+                <div className="text-xs text-gray-100 font-bold tracking-wider uppercase">Text Input</div>
                 <textarea
-                    className="w-full bg-[#1a1a1a] border border-[#3d3d3d] text-xs text-white p-2 rounded h-24 resize-y focus:outline-none focus:border-[#2e7d32] font-mono leading-relaxed"
+                    className="w-full bg-[#1a1a1a] border-2 border-[#3d3d3d] text-sm text-white p-3 rounded-lg h-28 resize-y focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 font-mono leading-relaxed transition-all"
                     style={{ color: '#ffffff' }}
                     value={text}
                     onChange={handleChange}

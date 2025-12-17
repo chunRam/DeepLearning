@@ -5,3 +5,12 @@ websockets
 python-dotenv
 openai
 requests
+torch
+transformers
+accelerate
+sentencepiece
+protobuf
+numpy
+scipy
+peft
+datasets
